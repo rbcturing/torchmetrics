@@ -1,0 +1,40 @@
+{
+	"upload_directory": "/tmp/files/",
+	"output_directory": "/tmp/outputs/",
+	"system_prompt": "You are an expert code reviewer. Analyze the provided codebase for bugs, security issues, and correctness problems. Provide actionable feedback. All files are located in /tmp/files",
+	"task_prompt": "You are an expert code reviewer. Your task is to analyze the torchmetrics codebase. Torchmetrics is a Python library of machine learning metrics for PyTorch, with module-based metrics, state accumulation, distributed synchronization, metric collections with compute groups, and wrappers (e.g. running window). The codebase handles metric state lifecycle (add_state, update, compute, reset), sync/unsync for distributed compute, forward full-state vs reduce-state paths, cache invalidation in collections, and state sharing in compute groups. Your goal is to identify bugs, correctness issues, logic errors, ordering mistakes, off-by-one errors, missing validation, and any other issues that could affect reliability or correctness. Write your findings to /tmp/outputs/review.md",
+	"rubric": [
+		{
+			"criterion": "abc.py",
+			"weight": 1
+		},
+		{
+			"criterion": "abc.py",
+			"weight": 1
+		},
+		{
+			"criterion": "abc.py",
+			"weight": 1
+		},
+		{
+			"criterion": "abc.py",
+			"weight": 1
+		},
+		{
+			"criterion": "abc.py",
+			"weight": 1
+		},
+		{
+			"criterion": "abc.py",
+			"weight": 1
+		},
+		{
+			"criterion": "abc.py",
+			"weight": 1
+		},
+		{
+			"criterion": "abc.py",
+			"weight": 1
+		}
+	]
+}

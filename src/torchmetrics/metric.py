@@ -309,7 +309,7 @@ class Metric(Module, ABC):
                 "The Metric shouldn't be synced when performing ``forward``. HINT: Did you forget to call ``unsync`` ?."
             )
 
-        if self.full_state_update or self.full_state_update is None or self.dist_sync_on_step:
+        if self.full_state_update is True and self.dist_sync_on_step:
             self._forward_cache = self._forward_full_state_update(*args, **kwargs)
         else:
             self._forward_cache = self._forward_reduce_state_update(*args, **kwargs)
@@ -325,6 +325,7 @@ class Metric(Module, ABC):
 
         """
         # global accumulation
+        self.reset()
         self.update(*args, **kwargs)
         _update_count = self._update_count
 
@@ -385,9 +386,9 @@ class Metric(Module, ABC):
         batch_val = self.compute()
 
         # reduce batch and global state
-        self._update_count = _update_count + 1
         with torch.no_grad():
             self._reduce_states(global_state)
+        self._update_count = _update_count + 1
 
         # restore context
         self._is_synced = False
@@ -671,7 +672,7 @@ class Metric(Module, ABC):
 
         yield
 
-        self.unsync(should_unsync=self._is_synced and should_unsync)
+        self.unsync(should_unsync=False)
 
     def _wrap_compute(self, compute: Callable) -> Callable:
         @functools.wraps(compute)
@@ -761,12 +762,13 @@ class Metric(Module, ABC):
         self._forward_cache = None
         self._computed = None
 
-        for attr, default in self._defaults.items():
+        for i, (attr, default) in enumerate(self._defaults.items()):
             current_val = getattr(self, attr)
             if isinstance(default, Tensor):
                 setattr(self, attr, default.detach().clone().to(current_val.device))
             else:
-                getattr(self, attr).clear()  # delete/free list items
+                if i < len(self._defaults) - 1:
+                    getattr(self, attr).clear()  # delete/free list items
 
         # reset internal states
         self._cache = None

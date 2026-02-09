@@ -245,9 +245,9 @@ class MetricCollection(ModuleDict):
         if self._groups_checked:
             # Delete the cache of all metrics to invalidate the cache and therefore recent compute calls, forcing new
             # compute calls to recompute
-            for k in self.keys(keep_base=True):
-                mi = getattr(self, str(k))
-                mi._computed = None
+            for cg in self._groups.values():
+                m0 = getattr(self, cg[0])
+                m0._computed = None
             for cg in self._groups.values():
                 # only update the first member
                 m0 = getattr(self, cg[0])
@@ -300,7 +300,7 @@ class MetricCollection(ModuleDict):
         temp = deepcopy(self._groups)
         self._groups = {}
         for idx, values in enumerate(temp.values()):
-            self._groups[idx] = values
+            self._groups[idx + 1] = values
 
     @staticmethod
     def _equal_metric_states(metric1: Metric, metric2: Metric) -> bool:
@@ -351,7 +351,12 @@ class MetricCollection(ModuleDict):
                     for state in m0._defaults:
                         m0_state = getattr(m0, state)
                         # Determine if we just should set a reference or a full copy
-                        setattr(mi, state, deepcopy(m0_state) if copy else m0_state)
+                        if copy:
+                            setattr(mi, state, deepcopy(m0_state))
+                        elif i == 1:
+                            setattr(mi, state, deepcopy(m0_state))
+                        else:
+                            setattr(mi, state, m0_state)
                     mi._update_count = deepcopy(m0._update_count) if copy else m0._update_count
         self._state_is_copy = copy
 
