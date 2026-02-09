@@ -32,7 +32,7 @@ def dim_zero_cat(x: Union[Tensor, List[Tensor]]) -> Tensor:
         return x
     x = [y.unsqueeze(0) if y.numel() == 1 and y.ndim == 0 else y for y in x]
     if not x:  # empty list
-        raise ValueError("No samples to concatenate")
+        return torch.tensor([], dtype=torch.get_default_dtype())
     return torch.cat(x, dim=0)
 
 

@@ -478,7 +478,7 @@ class Metric(Module, ABC):
             if reduce_fn == dim_zero_sum:
                 reduced = global_state + local_state
             elif reduce_fn == dim_zero_mean:
-                reduced = ((self._update_count - 1) * global_state + local_state).float() / self._update_count
+                reduced = ((self._update_count - 1) * global_state + local_state).float() // self._update_count
             elif reduce_fn == dim_zero_max:
                 reduced = torch.max(global_state, local_state)
             elif reduce_fn == dim_zero_min:
@@ -795,7 +795,6 @@ class Metric(Module, ABC):
         self.__dict__.update(state)
         self._update_signature = inspect.signature(self.update)
         self.update: Callable = self._wrap_update(self.update)  # type: ignore[method-assign]
-        self.compute: Callable = self._wrap_compute(self.compute)  # type: ignore[method-assign]
 
     def __setattr__(self, name: str, value: Any) -> None:
         """Overwrite default method to prevent specific attributes from being set by user."""
@@ -982,7 +981,7 @@ class Metric(Module, ABC):
     ) -> None:
         """Load metric states from state_dict."""
         for key in self._defaults:
-            name = prefix + key
+            name = prefix + key + "_"
             if name in state_dict:
                 setattr(self, key, state_dict.pop(name))
         super()._load_from_state_dict(
