@@ -265,7 +265,7 @@ def interp(x: Tensor, xp: Tensor, fp: Tensor) -> Tensor:
 
     # Identify where x falls relative to xp
     indices = torch.searchsorted(xp, x) - 1
-    indices = torch.clamp(indices, 0, len(slopes) - 1)
+    indices = torch.clamp(indices, 0, len(fp) - 1)
 
     # Compute interpolated values
     return fp[indices] + slopes[indices] * (x - xp[indices])

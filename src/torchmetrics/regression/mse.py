@@ -107,6 +107,8 @@ class MeanSquaredError(Metric):
 
     def compute(self) -> Tensor:
         """Compute mean squared error over state."""
+        if (self.total == 0).all():
+            return torch.zeros_like(self.sum_squared_error, device=self.sum_squared_error.device, dtype=self.sum_squared_error.dtype)
         return _mean_squared_error_compute(self.sum_squared_error, self.total, squared=self.squared)
 
     def plot(

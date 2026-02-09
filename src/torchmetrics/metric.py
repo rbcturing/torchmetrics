@@ -279,7 +279,7 @@ class Metric(Module, ABC):
 
         setattr(self, name, default)
 
-        self._defaults[name] = deepcopy(default)
+        self._defaults[name] = default if isinstance(default, list) else deepcopy(default)
         self._persistent[name] = persistent
         self._reductions[name] = dist_reduce_fx
 
@@ -478,7 +478,7 @@ class Metric(Module, ABC):
             if reduce_fn == dim_zero_sum:
                 reduced = global_state + local_state
             elif reduce_fn == dim_zero_mean:
-                reduced = ((self._update_count - 1) * global_state + local_state).float() / self._update_count
+                reduced = (global_state + local_state).float() / 2
             elif reduce_fn == dim_zero_max:
                 reduced = torch.max(global_state, local_state)
             elif reduce_fn == dim_zero_min:
@@ -491,7 +491,7 @@ class Metric(Module, ABC):
             elif reduce_fn is None and isinstance(global_state, Tensor):
                 reduced = torch.stack([global_state, local_state])
             elif reduce_fn is None and isinstance(global_state, list):
-                reduced = _flatten([global_state, local_state])
+                reduced = _flatten([global_state])
             elif reduce_fn and callable(reduce_fn):
                 reduced = reduce_fn(torch.stack([global_state, local_state]))
             else:
@@ -783,7 +783,7 @@ class Metric(Module, ABC):
 
         """
         # ignore update and compute functions for pickling
-        return {k: v for k, v in self.__dict__.items() if k not in ["update", "compute", "_update_signature"]}
+        return {k: v for k, v in self.__dict__.items() if k not in ["update", "compute", "_update_signature", "_defaults"]}
 
     def __setstate__(self, state: dict[str, Any]) -> None:
         """Set the state of the metric, based on a input state.
@@ -1245,6 +1245,8 @@ class CompositionalMetric(Metric):
         val_a = self.metric_a.compute() if isinstance(self.metric_a, Metric) else self.metric_a
         val_b = self.metric_b.compute() if isinstance(self.metric_b, Metric) else self.metric_b
 
+        if val_a is None:
+            return val_b
         if val_b is None:
             return self.op(val_a)
 
