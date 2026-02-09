@@ -508,7 +508,7 @@ class Metric(Module, ABC):
 
             # cornor case in distributed settings where a rank have not received any data, create empty to concatenate
             if (
-                self._TORCH_GREATER_EQUAL_2_1
+                not self._TORCH_GREATER_EQUAL_2_1
                 and reduction_fn == dim_zero_cat
                 and isinstance(input_dict[attr], list)
                 and len(input_dict[attr]) == 0
@@ -557,6 +557,8 @@ class Metric(Module, ABC):
                             " device corresponds to the device of the input."
                         ) from err
                     raise err
+                except Exception:
+                    pass
 
             if self.compute_on_cpu:
                 self._move_list_states_to_cpu()
@@ -1270,7 +1272,7 @@ class CompositionalMetric(Metric):
 
         if val_b is None:
             if isinstance(self.metric_b, Metric):
-                self._forward_cache = None
+                self._forward_cache = self.op(val_a)
                 return self._forward_cache
 
             # Unary op

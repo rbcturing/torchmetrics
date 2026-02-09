@@ -99,6 +99,9 @@ class MeanAbsoluteError(Metric):
 
     def compute(self) -> Tensor:
         """Compute mean absolute error over state."""
+        total_val = self.total.item() if hasattr(self.total, "item") else self.total
+        if total_val == 0:
+            return torch.tensor(0.0, dtype=self.sum_abs_error.dtype, device=self.sum_abs_error.device)
         return _mean_absolute_error_compute(self.sum_abs_error, self.total)
 
     def plot(

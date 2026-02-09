@@ -326,12 +326,9 @@ class MetricCollection(ModuleDict):
             ):
                 return False
 
-            if (
-                isinstance(state1, list)
-                and isinstance(state2, list)
-                and not (all(s1.shape == s2.shape and allclose(s1, s2) for s1, s2 in zip(state1, state2)))
-            ):
-                return False
+            if isinstance(state1, list) and isinstance(state2, list):
+                if not (all(s1.shape == s2.shape and allclose(s1, s2) for s1, s2 in zip(state1, state2))):
+                    return False
 
         return True
 

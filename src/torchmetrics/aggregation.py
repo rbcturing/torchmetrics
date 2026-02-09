@@ -582,6 +582,8 @@ class MeanMetric(BaseAggregator):
 
     def compute(self) -> Tensor:
         """Compute the aggregated value."""
+        if self.weight == 0 or (hasattr(self.weight, "item") and self.weight.item() == 0):
+            return torch.tensor(0.0, dtype=self.mean_value.dtype, device=self.mean_value.device)
         return self.mean_value / self.weight
 
     def plot(

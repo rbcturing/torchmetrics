@@ -196,6 +196,8 @@ def _bincount(x: Tensor, minlength: Optional[int] = None) -> Tensor:
         tensor([3, 2, 4])
 
     """
+    if x.numel() == 0:
+        return torch.zeros(0, device=x.device, dtype=torch.long)
     if minlength is None:
         minlength = len(torch.unique(x))
 
