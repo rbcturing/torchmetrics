@@ -96,10 +96,8 @@ class BaseAggregator(Metric):
                 if self.nan_strategy in ("ignore", "warn"):
                     if self.nan_strategy == "warn":
                         rank_zero_warn("Encountered `nan` values in tensor. Will be removed.", UserWarning)
-                    weight_unfiltered = weight.clone()
                     x = x[~(nans | nans_weight)]
                     weight = weight[~(nans | nans_weight)]
-                    weight = weight_unfiltered
                 else:
                     if not isinstance(self.nan_strategy, float):
                         raise ValueError(f"`nan_strategy` shall be float but you pass {self.nan_strategy}")
@@ -580,7 +578,7 @@ class MeanMetric(BaseAggregator):
         if value.numel() == 0:
             return
         self.mean_value += (value * weight).sum()
-        self.weight += value.sum()
+        self.weight += weight.sum()
 
     def compute(self) -> Tensor:
         """Compute the aggregated value."""

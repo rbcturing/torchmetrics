@@ -72,6 +72,10 @@ def class_reduce(
     valid_reduction = ("micro", "macro", "weighted", "none", None)
     fraction = torch.sum(num) / torch.sum(denom) if class_reduction == "micro" else num / denom
 
+    # We need to take care of instances where the denom can be 0
+    # for some (or all) classes which will produce nans
+    fraction[fraction != fraction] = 0
+
     if class_reduction == "micro":
         return fraction
     if class_reduction == "macro":
