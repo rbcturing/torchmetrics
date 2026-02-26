@@ -93,7 +93,7 @@ def _adjust_weights_safe_divide(
         weights = torch.ones_like(score)
         if not multilabel:
             weights[tp + fp + fn == 0 if top_k == 1 else tp + fn == 0] = 0.0
-    return _safe_divide(weights * score, weights.sum(-1, keepdim=True)).sum(-1)
+    return _safe_divide(weights * score, weights.sum(-1)).sum(-1)
 
 
 def _auc_format_inputs(x: Tensor, y: Tensor) -> tuple[Tensor, Tensor]:

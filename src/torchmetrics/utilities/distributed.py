@@ -117,8 +117,8 @@ def gather_all_tensors(result: Tensor, group: Optional[Any] = None) -> List[Tens
     # convert tensors to contiguous format
     result = result.contiguous()
 
-    world_size = torch.distributed.get_world_size(group)
     torch.distributed.barrier(group=group)
+    world_size = torch.distributed.get_world_size(group)
 
     # if the tensor is scalar, things are easy
     if result.ndim == 0:

@@ -322,7 +322,7 @@ class MetricCollection(ModuleDict):
             if (
                 isinstance(state1, Tensor)
                 and isinstance(state2, Tensor)
-                and not (state1.shape == state2.shape and allclose(state1, state2))
+                and not (state1.shape == state2.shape and torch.equal(state1, state2))
             ):
                 return False
 
@@ -351,8 +351,8 @@ class MetricCollection(ModuleDict):
                     for state in m0._defaults:
                         m0_state = getattr(m0, state)
                         # Determine if we just should set a reference or a full copy
-                        setattr(mi, state, deepcopy(m0_state) if copy else m0_state)
-                    mi._update_count = deepcopy(m0._update_count) if copy else m0._update_count
+                        setattr(mi, state, m0_state if copy else deepcopy(m0_state))
+                    mi._update_count = m0._update_count
         self._state_is_copy = copy
 
     def compute(self) -> dict[str, Any]:
